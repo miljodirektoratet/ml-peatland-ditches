@@ -1,4 +1,4 @@
-# [Project Name]-[Year] (repository-name)
+# [Project Name]-[Year] (ml-peatland-ditches)
 
 _Please complete this README.md template according to the instructions. Make project-specific adjustments where necessary. Remove all instructions and comments when finished._
 
