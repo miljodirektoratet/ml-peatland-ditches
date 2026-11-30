@@ -1,12 +1,6 @@
 # [Project Name]-[Year] (repository-name)
 
-_Please complete this README.md template according to the instructions. Make project-specific adjustments where necessary. Repository names should be short, descriptive, lowercase, and use hyphens (`-`) to separate words. Recommended prefixes (when relevant):_
-
-- _`em-`: Environmental monitoring_
-- _`ec-`: Ecological condition_
-- _`ml-`: Machine learning_
-
-_If none of these apply, use a clear descriptive name without a prefix. Remove all instructions and comments when finished._
+_Please complete this README.md template according to the instructions. Make project-specific adjustments where necessary. Remove all instructions and comments when finished._
 
 - **Norwegian title**: [Project Name]-[Year]
 - **Project owner**: Norwegian Environment Agency (Miljødirektoratet)
