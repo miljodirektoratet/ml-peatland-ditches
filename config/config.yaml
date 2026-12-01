@@ -1,0 +1,128 @@
+# Ditches in mires: data sources and run settings for the whole country.
+#
+# This file only says where the input data are and how the steps run. Method
+# constants (thresholds, windows, classes, field lists and map styles) are part of
+# the method and live in the code, next to the step that uses them (see
+# docs/method.md).
+#
+# The paths are placeholders; replace them with local folders before running:
+#   <DATA> = data folder with the input datasets
+#   <OUT>  = output folder for the results
+# File names, dates and run settings are the ones used for the delivery of
+# 2026-12-01. Relative paths are from the root of the repository.
+#
+# Check that all sources exist before a long run:  grofter config check
+
+crs: EPSG:25833
+
+paths:
+  # All results end up here (prediksjon/, linjer/, flater/, leveranse/,
+  # raster_arbeid/), see docs/data_flow.md.
+  out_dir: <OUT>
+
+  # The prediction rasters from `grofter predict` (1 m, EPSG:25833): probability
+  # of background, ditch and stream (3 bands, 0-100, 255 = no data) and the
+  # uncertainty (normalised mutual information, 0-100). In 2026 these were
+  # 20261123_rgb-dtm50_grofter_pred_raw.tif and ..._normalized_mi.tif.
+  pred_raw: <OUT>/prediksjon/grofter_pred_raw.tif
+  pred_mi: <OUT>/prediksjon/grofter_pred_normalized_mi.tif
+
+  # Kartverket/NDH, national 1 m terrain model from 2023, gaps filled (_filled).
+  # TPI for the lines, filling gaps in the 50 cm model, and roughness of the polygons.
+  dtm_1m: <DATA>/hoydedata/Norway_DTM_1m_2023_UTM33_filled.tif
+  # Field Geospatial, 50 cm terrain model from the NDH laser data, version
+  # 2026-11-02 (Cloud Optimized GeoTIFF, nodata -9999.9). Depth, width and
+  # spoil mounds.
+  dtm_50cm: <DATA>/hoydedata/20261102_dtm_norway_50cm_cog.tif
+  # Kartverket/Høydedata, canopy height (CHM) 1 m, 2026-09-11, with the flag
+  # file (_flags.tif) next to it. Canopy cover and tree height along the ditches.
+  chm: <DATA>/hoydedata/chm_norway_1m_epsg25833_20260911.tif
+  chm_flags: <DATA>/hoydedata/chm_norway_1m_epsg25833_20260911_flags.tif
+
+  # Geonorge, Nasjonalt grunnkart for arealanalyse, annual version 2025, national
+  # FileGDB, layer grunnkartflate. Forest and mire, the polygons and ground conditions.
+  grunnkart: <DATA>/grunnkart/Basisdata_0000_Norge_25833_GrunnkartArealanalyse_FGDB.gdb
+  # Kartverket, administrative units 2026-02-27 (layers kommune and fylke).
+  kommuner: <DATA>/administrative/administrative-enheter-kommuner_kartverket_25833_20260227.gpkg
+  fylker: <DATA>/administrative/administrative-enheter-fylker_kartverket_25833_20260227.gpkg
+  # The national border of Norway (polygon). The polygons are clipped here.
+  aoi: <DATA>/aoi/norway_outline.gpkg
+  # Optional: clip the lines to this polygon. Empty in 2026 (the whole raster).
+  lines_aoi: null
+  # Lines taken out of the delivery (found by location, not fid).
+  lines_to_remove: config/lines_to_remove.csv
+
+  # Laser project, year and point density per line, and band 4 of the raster:
+  # which laser data each tile of the 50 cm model was made from (see
+  # docs/data_sources.md).
+  laser:
+    # scripts/build_tile_sources.py
+    tile_sources: <DATA>/laserdata/tile_sources.parquet
+    # The coverage after prioritisation, per run of the 50 cm model
+    footprints_march: <DATA>/laserdata/20260326_ndh_footprints_prioritized.gpkg
+    footprints_april: <DATA>/laserdata/20260423_ndh_footprints_g_prioritized.gpkg
+    # scripts/reconstruct_v2_priority.py
+    footprints_v2_oct: <DATA>/laserdata/20261009_v2_footprints_prioritized_reconstructed.parquet
+    footprints_v2_nov: <DATA>/laserdata/v2_work/footprints_prioritized.parquet
+    # All deliveries before prioritisation, and Kartverket's project coverage
+    # 2026-09-11: coverage number (laser_dekn).
+    footprints_all: <DATA>/laserdata/20260423_ndh_footprints_g.gpkg
+    nhm_prosjektdekning: <DATA>/laserdata/NHM_ProsjektDekning.shp
+
+# The prediction (grofter predict): the three models, orthophoto and the 50 cm model.
+# window 4096 is the window size of 2026. The windows are laid out from the terrain
+# model and overlap by 120 px, so the values are close to, but not exactly, those
+# of 2026 (see docs/method.md, section 2).
+predict:
+  models:
+    - models/grofter_dtm50cm_v102.pt
+    - models/grofter_dtm50cm_v103.pt
+    - models/grofter_dtm50cm_v104.pt
+  # Norge i bilder, orthophoto 1 m (RGB, nodata 0). Not open data.
+  ortho: <DATA>/ortofoto/norway_ortho_1m_25833.tif
+  # The 50 cm model of May 2026, gaps filled from the November model and then
+  # from the 1 m model (VRT, nodata -100). Replace <DATA> in the VRT file too.
+  # See docs/data_sources.md.
+  dtm50: config/dtm_norway_50cm_gapfilled_may_nov.vrt
+  aoi: <DATA>/aoi/norway_outline.gpkg
+  out_dir: <OUT>/prediksjon
+  device: auto
+  batch_size: 8
+  num_workers: 4
+  threads: null
+  window: 4096
+  overlap: 120
+  entropy: false
+  tf32: true
+
+# The settings below are the ones used in 2026. tile_size and mound_baseline_m
+# affect the result; the others only control time and memory use.
+lines:
+  # Processes. 2026-11-24: 48, about 5 hours for the whole country (plus about
+  # 1 hour for the laser fields), up to about 6 GB memory per process.
+  workers: 48
+  # Tiles of 4096 x 4096 px (1 m), read with 32 px overlap.
+  tile_size: 4096
+  # The floor for spoil mounds (local median over 18 m). The default in the code is also 18.
+  mound_baseline_m: 18
+
+aggregate:
+  # 2026-11-24: 20 processes, about 75 min, under 220 GB memory.
+  workers: 20
+
+delivery:
+  # Processes for joining the polygons back to the land cover map.
+  workers: 8
+
+raster:
+  # GDAL threads for the overviews and the COG writing.
+  threads: 4
+  # Processes for the alpha band (2026-11-26: 24, 13 min).
+  processes: 24
+  cachemax: 2048
+  zstd_level: 9
+  # Stop if the free space on the work disk drops below this (GB).
+  # The whole country needs about 180 GB on top.
+  min_free_gb: 100
+  # Number of random windows checked against the sources after writing.
+  checks: 40

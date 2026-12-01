@@ -1,0 +1,19 @@
+# Extra dependencies of grofter.predict (the rest of the chain does not need them).
+# Versions as in the environment of the 2026 prediction (geoml commit ed78c33, its uv.lock), where they matter.
+#
+# torch: the 2026 run used 2.10.0+cu130 on one GPU. CPU-only machines can use the CPU wheel 2.10.0+cpu from
+# https://download.pytorch.org/whl/cpu (tests/test_predict.py passes with it). torchvision comes with
+# segmentation-models-pytorch and must match torch (0.25.0 for torch 2.10.0).
+torch==2.10.0
+torchvision==0.25.0
+# The U-Net and its EfficientNet-B0 encoder ("timm-efficientnet-b0"). Keep these two pinned: other versions build the
+# network differently and the model files would not load.
+segmentation-models-pytorch==0.3.4
+timm==0.9.7
+# Pulled in by segmentation-models-pytorch 0.3.4 (versions of the 2026 environment).
+efficientnet-pytorch==0.7.1
+pretrainedmodels==0.7.4
+# Also used, already dependencies of the chain: numpy, scipy, rasterio, affine, geopandas, shapely, pyyaml, click,
+# loguru. Checked to give identical CPU results with the 2026 versions (numpy 2.2.6, scipy 1.14.1, rasterio 1.5.2,
+# geopandas 1.0.1, shapely 2.1.1) and with the chain's lock (numpy 2.5.3, scipy 1.18.1, rasterio 1.5.1,
+# geopandas 1.1.4, shapely 2.1.2).

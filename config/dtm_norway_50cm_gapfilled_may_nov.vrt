@@ -1,0 +1,13 @@
+<VRTDataset rasterXSize="2501060" rasterYSize="3201100">
+  <!-- The terrain model behind the prediction: the 1 m model (2023, gaps filled) at the bottom, the 50 cm model of
+       November 2026 where it has data, and the 50 cm model of May 2026 (the one the models were trained on) on top.
+       Replace <DATA> with the data folder, as in config/config.yaml. -->
+  <SRS>PROJCS["ETRS89 / UTM zone 33N",GEOGCS["ETRS89",DATUM["European_Terrestrial_Reference_System_1989",SPHEROID["GRS 1980",6378137,298.257222101,AUTHORITY["EPSG","7019"]],AUTHORITY["EPSG","6258"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4258"]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",0],PARAMETER["central_meridian",15],PARAMETER["scale_factor",0.9996],PARAMETER["false_easting",500000],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],AUTHORITY["EPSG","25833"]]</SRS>
+  <GeoTransform>-100275.0, 0.5, 0.0, 8000275.0, 0.0, -0.5</GeoTransform>
+  <VRTRasterBand dataType="Float32" band="1">
+    <NoDataValue>-100</NoDataValue>
+    <ComplexSource><SourceFilename relativeToVRT="0"><DATA>/hoydedata/Norway_DTM_1m_2023_UTM33_filled.tif</SourceFilename><SourceBand>1</SourceBand><SrcRect xOff="0" yOff="0" xSize="1250530" ySize="1600550" /><DstRect xOff="0" yOff="0" xSize="2501060" ySize="3201100" /><NODATA>-100</NODATA></ComplexSource>
+    <ComplexSource><SourceFilename relativeToVRT="0"><DATA>/hoydedata/20261102_dtm_norway_50cm_cog.tif</SourceFilename><SourceBand>1</SourceBand><SrcRect xOff="0" yOff="0" xSize="2406513" ySize="2995224" /><DstRect xOff="35733" yOff="112536" xSize="2406513" ySize="2995224" /><NODATA>-9999.900390625</NODATA></ComplexSource>
+    <ComplexSource><SourceFilename relativeToVRT="0"><DATA>/hoydedata/20260529_dtm_norway_50cm_cog.tif</SourceFilename><SourceBand>1</SourceBand><SrcRect xOff="0" yOff="0" xSize="2355304" ySize="2976023" /><DstRect xOff="61332" yOff="131737" xSize="2355304" ySize="2976023" /><NODATA>nan</NODATA></ComplexSource>
+  </VRTRasterBand>
+</VRTDataset>

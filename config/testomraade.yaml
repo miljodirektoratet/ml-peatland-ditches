@@ -1,0 +1,83 @@
+# Ditches in mires: small test area to check that the whole chain runs.
+#
+# Same setup as config/config.yaml, but all sources are clips of the same files,
+# 1 x 1 km in Trysil and Elverum (Innlandet), stored in data/testomraade/.
+# See data/testomraade/README.md. Run from the root of the repository:
+#
+#   uv run grofter run -c config/testomraade.yaml
+#
+# The results end up in outputs/testomraade/. The test tests/test_integrasjon.py
+# runs the same in a temporary folder.
+#
+# The lines are made from the clip of the 2026 national prediction
+# (data/testomraade/prediksjon/), not from the prediction that `grofter predict`
+# makes here: the orthophoto is not open data, so the test area only has an empty
+# placeholder (zeros), and that prediction only checks that the step runs.
+
+crs: EPSG:25833
+
+paths:
+  out_dir: outputs/testomraade
+  pred_raw: data/testomraade/prediksjon/20261123_rgb-dtm50_grofter_pred_raw.tif
+  pred_mi: data/testomraade/prediksjon/20261123_rgb-dtm50_grofter_pred_normalized_mi.tif
+  dtm_1m: data/testomraade/hoydedata/Norway_DTM_1m_2023_UTM33_filled.tif
+  dtm_50cm: data/testomraade/hoydedata/20261102_dtm_norway_50cm_cog.tif
+  chm: data/testomraade/hoydedata/chm_norway_1m_epsg25833_20260911.tif
+  chm_flags: data/testomraade/hoydedata/chm_norway_1m_epsg25833_20260911_flags.tif
+  # A clip of the FileGDB, stored as GeoPackage (same layer and fields).
+  grunnkart: data/testomraade/grunnkart/Basisdata_0000_Norge_25833_GrunnkartArealanalyse.gpkg
+  kommuner: data/testomraade/administrative/administrative-enheter-kommuner_kartverket_25833_20260227.gpkg
+  fylker: data/testomraade/administrative/administrative-enheter-fylker_kartverket_25833_20260227.gpkg
+  # The test area replaces the national border of Norway, and the lines are also clipped to it.
+  aoi: data/testomraade/aoi/testomraade.gpkg
+  lines_aoi: data/testomraade/aoi/testomraade.gpkg
+  lines_to_remove: data/testomraade/lines_to_remove.csv
+  laser:
+    tile_sources: data/testomraade/laserdata/tile_sources.parquet
+    footprints_march: data/testomraade/laserdata/20260326_ndh_footprints_prioritized.gpkg
+    footprints_april: data/testomraade/laserdata/20260423_ndh_footprints_g_prioritized.gpkg
+    footprints_v2_oct: data/testomraade/laserdata/20261009_v2_footprints_prioritized_reconstructed.parquet
+    footprints_v2_nov: data/testomraade/laserdata/v2_work/footprints_prioritized.parquet
+    footprints_all: data/testomraade/laserdata/20260423_ndh_footprints_g.gpkg
+    nhm_prosjektdekning: data/testomraade/laserdata/NHM_ProsjektDekning.shp
+
+# The prediction on CPU, for raster_box in data/testomraade/omraade.json.
+# The orthophoto is an empty placeholder (zeros), see data/testomraade/README.md.
+# The windows are 1024 m (window 2048) instead of 2048 m as for the whole country,
+# so there are four windows and a short run. The 1 m grid follows the terrain
+# model, which here lies on the grid of the national prediction.
+predict:
+  models:
+    - models/grofter_dtm50cm_v102.pt
+    - models/grofter_dtm50cm_v103.pt
+    - models/grofter_dtm50cm_v104.pt
+  ortho: data/testomraade/prediksjon_inndata/norway_ortho_1m_25833.tif
+  dtm50: data/testomraade/prediksjon_inndata/dtm_norway_50cm_gapfilled_may_nov.tif
+  aoi: [336380.5, 6774138.0, 337630.5, 6775388.0]
+  device: cpu
+  batch_size: 1
+  num_workers: 0
+  threads: 4
+  window: 2048
+  overlap: 120
+  entropy: false
+
+# Low numbers, so the test also runs on an ordinary PC.
+lines:
+  workers: 2
+  tile_size: 4096
+  mound_baseline_m: 18
+
+aggregate:
+  workers: 1
+
+delivery:
+  workers: 1
+
+raster:
+  threads: 1
+  processes: 2
+  cachemax: 512
+  zstd_level: 9
+  min_free_gb: 1
+  checks: 40

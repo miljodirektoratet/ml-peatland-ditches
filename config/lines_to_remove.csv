@@ -1,0 +1,2 @@
+version,fid,x,y,type,length_m,reason,decided
+20261016_rgb-dtm50_grofter_pred_raw_skeletonized_mounds,14537026,29714,6551641,ditch,9.4,"depth_mean 45.49 m: Sirdal area where the 50 cm DTM is +44.5 m (Sirdal 2008 lidar in ellipsoidal heights); holes filled from the 1 m DTM read as 44 m pits. In a newer version, find the line by location (fids change).",Field Geospatial 2026-11-23

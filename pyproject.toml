@@ -1,0 +1,89 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/grofter"]
+
+[project]
+name = "grofter"
+version = "1.0.0"
+description = "National map of ditches in Norwegian mires and forests: ditch/stream prediction, lines, polygons, kommune sums and delivery files"
+authors = [
+    {name = "Luis Barreiro", email = "luis.barreiro@fieldgeo.no"},
+    {name = "Martijn Vermeer", email = "martijn.vermeer@fieldgeo.no"},
+]
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "click>=8.1",
+    "geopandas>=1.0",
+    "loguru",
+    "networkx",
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "pydantic>=2.0",
+    "pyogrio",
+    "pyproj",
+    "pyyaml",
+    "rasterio",
+    "scikit-image",
+    "scipy",
+    "segmentation-models-pytorch",
+    "shapely>=2.0",
+    "skan",
+    "timm",
+    "torch",
+    "tqdm",
+]
+
+[project.scripts]
+grofter = "grofter.cli:main"
+
+[dependency-groups]
+test = [
+    "pytest>=8.0",
+]
+
+[tool.uv]
+# The versions of the environments that produced the delivery of 01.12.2026: the chain's (skeletonize.py's
+# environment; the method depends on skeletonize, simplify, rasterize and resampling) and the prediction's
+# (src/grofter/predict/REQUIREMENTS.txt; other versions of segmentation-models-pytorch/timm build the network
+# differently). The lock keeps them exactly.
+constraint-dependencies = [
+    "affine==3.0.1",
+    "click==8.5.0",
+    "efficientnet-pytorch==0.7.1",
+    "geopandas==1.1.4",
+    "loguru==0.7.3",
+    "networkx==3.6.1",
+    "numba==0.67.0",
+    "numpy==2.5.3",
+    "pandas==3.0.5",
+    "pretrainedmodels==0.7.4",
+    "pyarrow==25.0.1",
+    "pyogrio==0.13.0",
+    "pyproj==3.8.0",
+    "rasterio==1.5.1",
+    "scikit-image==0.26.0",
+    "scipy==1.18.1",
+    "segmentation-models-pytorch==0.3.4",
+    "shapely==2.1.2",
+    "skan==0.13.1",
+    "timm==0.9.7",
+    "torch==2.10.0",
+    "torchvision==0.25.0",
+    "tqdm==4.70.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "--strict-markers --strict-config"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = [".venv"]
